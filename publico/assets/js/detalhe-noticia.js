@@ -1,4 +1,5 @@
 import { buscarConteudoPorId, buscarConteudosComFallback } from "./carregar-conteudos.js";
+import { atualizarSeoConteudo, impedirIndexacaoConteudo } from "./seo-conteudo.js";
 import {
   formatarAutoresNoticia,
   formatarDataPublicacao,
@@ -27,8 +28,8 @@ const renderMetadata = (noticia) => {
   const authorElement = document.getElementById("autor");
   const authorNames = document.getElementById("autor-nomes");
   if (authorElement && authorNames) {
-    authorNames.textContent = formatarAutoresNoticia(authors) || "Liga ATS";
-    authorElement.hidden = false;
+    authorNames.textContent = formatarAutoresNoticia(authors);
+    authorElement.hidden = !authors.length;
   }
 
   const dateElement = document.getElementById("data-publicacao");
@@ -67,7 +68,7 @@ const renderCover = (noticia, title) => {
   }
 
   image.src = src;
-  image.alt = title ? `Imagem de capa: ${title}` : "Imagem de capa da notícia";
+  image.alt = noticia.imagemDecorativa || noticia.dados?.imagemDecorativa ? "" : noticia.imagemAlt || noticia.dados?.imagemAlt || title;
   figure.hidden = false;
 };
 
@@ -122,18 +123,25 @@ const renderRelatedNews = async (noticia) => {
   pageLayout?.classList.toggle("noticia-conteudo-sem-relacionadas", !hasRelatedNews);
 };
 
+const mostrarNoticiaIndisponivel = () => {
+  impedirIndexacaoConteudo();
+  document.getElementById("titulo").textContent = "Notícia não encontrada";
+  document.getElementById("corpo-noticia").textContent = "A notícia não está disponível. Consulte a lista de notícias.";
+  document.getElementById("autor").hidden = true;
+};
+
 const carregarDetalheNoticia = async () => {
   const id = new URLSearchParams(window.location.search).get("id");
-  if (!id) return;
+  if (!id) { mostrarNoticiaIndisponivel(); return; }
 
   const noticia = await buscarConteudoPorId("noticia", id, "/assets/data/noticias.json");
-  if (!noticia) return;
+  if (!noticia) { mostrarNoticiaIndisponivel(); return; }
 
   const title = noticia.titulo || noticia.descricaoCurta || "Notícia";
   const subtitle = noticia.descricaoCurta && noticia.descricaoCurta !== title ? noticia.descricaoCurta : "";
   document.getElementById("titulo").textContent = title;
   setOptionalText(document.getElementById("subtitulo"), subtitle);
-  document.title = `${title} | LIGATS`;
+  atualizarSeoConteudo(noticia, "/pages/noticias-template.html");
 
   renderMetadata(noticia);
   renderCover(noticia, title);

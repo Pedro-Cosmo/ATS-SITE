@@ -1,3 +1,4 @@
+import { obterUrlDocumento } from "./noticia-blocos.js";
 import { buscarConteudosComFallback } from "./carregar-conteudos.js";
 
 const carregarArtigos = async () => {
@@ -40,7 +41,8 @@ const carregarArtigos = async () => {
 
     const renderBolinhas = () => {
       if (!bolinhas) return;
-      bolinhas.innerHTML = "";
+      const manterFoco = bolinhas.contains(document.activeElement);
+        bolinhas.innerHTML = "";
 
       for (let i = 1; i <= totalPaginas; i += 1) {
         const btn = document.createElement("button");
@@ -55,6 +57,7 @@ const carregarArtigos = async () => {
           renderPagina();
         });
         bolinhas.appendChild(btn);
+          if (manterFoco && i === paginaAtual) btn.focus();
       }
     };
 
@@ -80,19 +83,12 @@ const carregarArtigos = async () => {
 
       artigos.slice(inicio, fim).forEach((artigo) => {
         const clone = template.content.cloneNode(true);
-
-        const img = clone.querySelector("img");
         const h2 = clone.querySelector("h2");
         const p = clone.querySelector(".descricao");
         const linkPdf = clone.querySelector(".btn-pdf");
         const btnDetalhe = clone.querySelector(".btn-detalhe");
         const autorEl = clone.querySelector(".autor");
         const tagsEl = clone.querySelector(".tags");
-
-        if (img) {
-          img.src = artigo.imagem || "/assets/data/img/logo.png";
-          img.alt = artigo.titulo || "Imagem do artigo";
-        }
 
         if (h2) {
           h2.textContent = artigo.titulo || "Sem titulo";
@@ -111,7 +107,10 @@ const carregarArtigos = async () => {
         }
 
         if (linkPdf) {
-          linkPdf.href = artigo.pdf ? encodeURI(artigo.pdf) : "#";
+          const pdfUrl = obterUrlDocumento(artigo.pdf);
+          linkPdf.hidden = !pdfUrl;
+          if (pdfUrl) linkPdf.href = pdfUrl;
+          linkPdf.setAttribute("aria-label", "Baixar PDF: " + artigo.titulo);
         }
 
         if (autorEl) {
@@ -125,9 +124,12 @@ const carregarArtigos = async () => {
         }
 
         if (btnDetalhe) {
+          const pdfUrl = obterUrlDocumento(artigo.pdf);
+          btnDetalhe.hidden = !pdfUrl;
+          btnDetalhe.setAttribute("aria-label", "Abrir PDF: " + artigo.titulo);
           btnDetalhe.addEventListener("click", () => {
-            if (artigo.pdf) {
-              window.open(encodeURI(artigo.pdf), "_blank");
+            if (pdfUrl) {
+              window.open(pdfUrl, "_blank", "noopener,noreferrer");
               return;
             }
 

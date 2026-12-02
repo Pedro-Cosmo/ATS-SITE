@@ -1,58 +1,66 @@
 const setupHeaderMenu = () => {
   const header = document.querySelector(".header");
   if (!header) return;
-
-  const dropdowns = header.querySelectorAll(".dropdown");
-  const closeDropdowns = () => {
-    dropdowns.forEach((drop) => drop.classList.remove("open"));
-  };
-
   const toggle = header.querySelector(".menu-toggle");
-  if (toggle) {
-    toggle.addEventListener("click", () => {
-      const isOpen = header.classList.toggle("menu-open");
-      toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
-      if (!isOpen) {
-        closeDropdowns();
-      }
-    });
-  }
-
-  dropdowns.forEach((drop) => {
-    const button = drop.querySelector(".dropbtn");
-    if (!button) return;
-
-    button.addEventListener("click", (event) => {
-      if (window.matchMedia("(max-width: 800px)").matches) {
-        event.preventDefault();
-        drop.classList.toggle("open");
-      }
-    });
-  });
-
-  const menuLinks = header.querySelectorAll(".menu a");
-  menuLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      if (window.matchMedia("(max-width: 800px)").matches) {
-        header.classList.remove("menu-open");
-        if (toggle) {
-          toggle.setAttribute("aria-expanded", "false");
-        }
-        closeDropdowns();
-      }
-    });
-  });
-
-  document.addEventListener("click", (event) => {
-    if (!window.matchMedia("(max-width: 800px)").matches) return;
-    if (!header.classList.contains("menu-open")) return;
-    if (header.contains(event.target)) return;
+  const dropdowns = [...header.querySelectorAll(".dropdown")];
+  const setDropdown = (drop, open) => {
+    drop.classList.toggle("open", open);
+    drop.querySelector(".dropbtn").setAttribute("aria-expanded", String(open));
+  };
+  const closeDropdowns = () => dropdowns.forEach((drop) => setDropdown(drop, false));
+  const closeMenu = () => {
     header.classList.remove("menu-open");
-    if (toggle) {
-      toggle.setAttribute("aria-expanded", "false");
-    }
+    toggle?.setAttribute("aria-expanded", "false");
     closeDropdowns();
+  };
+  toggle?.addEventListener("click", () => {
+    const open = header.classList.toggle("menu-open");
+    toggle.setAttribute("aria-expanded", String(open));
+    if (!open) closeDropdowns();
   });
+  dropdowns.forEach((drop, index) => {
+    const button = drop.querySelector(".dropbtn");
+    const submenu = drop.querySelector(".submenu");
+    submenu.id = "submenu-" + (index + 1);
+    button.type = "button";
+    button.setAttribute("aria-controls", submenu.id);
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", () => {
+      const open = !drop.classList.contains("open");
+      closeDropdowns();
+      setDropdown(drop, open);
+    });
+    drop.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "mouse" || window.matchMedia("(max-width: 800px)").matches) return;
+      closeDropdowns();
+      setDropdown(drop, true);
+    });
+    drop.addEventListener("pointerleave", () => {
+      if (!drop.contains(document.activeElement)) setDropdown(drop, false);
+    });
+    drop.addEventListener("focusout", (event) => {
+      if (!drop.contains(event.relatedTarget)) setDropdown(drop, false);
+    });
+  });
+  header.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const drop = event.target.closest(".dropdown.open");
+    if (drop) {
+      setDropdown(drop, false);
+      drop.querySelector(".dropbtn").focus();
+    } else if (header.classList.contains("menu-open")) {
+      closeMenu();
+      toggle?.focus();
+    }
+  });
+  header.querySelectorAll(".menu a").forEach((link) => link.addEventListener("click", closeMenu));
+  document.addEventListener("click", (event) => {
+    if (!header.contains(event.target)) closeMenu();
+  });
+  header.addEventListener("focusout", (event) => {
+    if (!header.contains(event.relatedTarget)) closeMenu();
+  });
+  window.matchMedia("(max-width: 800px)").addEventListener("change", closeMenu);
 };
 
 document.addEventListener("DOMContentLoaded", () => {

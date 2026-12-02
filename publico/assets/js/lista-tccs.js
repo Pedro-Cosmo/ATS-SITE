@@ -1,3 +1,4 @@
+import { obterUrlDocumento } from "./noticia-blocos.js";
 import { buscarConteudosComFallback } from "./carregar-conteudos.js";
 
 const extrairAno = (valor) => {
@@ -46,7 +47,8 @@ const carregarTccs = async () => {
 
     const renderBolinhas = () => {
       if (!bolinhas) return;
-      bolinhas.innerHTML = "";
+      const manterFoco = bolinhas.contains(document.activeElement);
+        bolinhas.innerHTML = "";
 
       for (let i = 1; i <= totalPaginas; i += 1) {
         const btn = document.createElement("button");
@@ -61,6 +63,7 @@ const carregarTccs = async () => {
           renderPagina();
         });
         bolinhas.appendChild(btn);
+          if (manterFoco && i === paginaAtual) btn.focus();
       }
     };
 
@@ -86,8 +89,6 @@ const carregarTccs = async () => {
 
       tccs.slice(inicio, fim).forEach((tcc) => {
         const clone = template.content.cloneNode(true);
-
-        const img = clone.querySelector("img");
         const h2 = clone.querySelector("h2");
         const p = clone.querySelector(".descricao");
         const linkPdf = clone.querySelector(".btn-pdf");
@@ -95,11 +96,6 @@ const carregarTccs = async () => {
         const autorEl = clone.querySelector(".autor");
         const orientadorEl = clone.querySelector(".orientador");
         const tagsEl = clone.querySelector(".tags");
-
-        if (img) {
-          img.src = tcc.imagem || "/assets/data/img/logo.png";
-          img.alt = tcc.titulo || "Imagem do TCC";
-        }
 
         if (h2) {
           h2.textContent = tcc.titulo || "Sem titulo";
@@ -118,7 +114,10 @@ const carregarTccs = async () => {
         }
 
         if (linkPdf) {
-          linkPdf.href = tcc.pdf ? encodeURI(tcc.pdf) : "#";
+          const pdfUrl = obterUrlDocumento(tcc.pdf);
+          linkPdf.hidden = !pdfUrl;
+          if (pdfUrl) linkPdf.href = pdfUrl;
+          linkPdf.setAttribute("aria-label", "Baixar PDF: " + tcc.titulo);
         }
 
         if (autorEl) {
@@ -137,9 +136,12 @@ const carregarTccs = async () => {
         }
 
         if (btnDetalhe) {
+          const pdfUrl = obterUrlDocumento(tcc.pdf);
+          btnDetalhe.hidden = !pdfUrl;
+          btnDetalhe.setAttribute("aria-label", "Abrir PDF: " + tcc.titulo);
           btnDetalhe.addEventListener("click", () => {
-            if (tcc.pdf) {
-              window.open(encodeURI(tcc.pdf), "_blank");
+            if (pdfUrl) {
+              window.open(pdfUrl, "_blank", "noopener,noreferrer");
             }
           });
         }

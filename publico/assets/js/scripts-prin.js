@@ -10,6 +10,7 @@ async function carregarNoticias() {
       const grid = document.querySelector("#grid-noticias");
       const template = document.querySelector("#template-mini");
       const noticiaPrincipal = document.querySelector(".noticia-principal");
+      const status = document.querySelector(".noticias-status");
       const principalImg = noticiaPrincipal ? noticiaPrincipal.querySelector("img") : null;
       const principalLegenda = noticiaPrincipal ? noticiaPrincipal.querySelector(".legenda-grande") : null;
       const paginacao = document.querySelector(".paginacao");
@@ -30,6 +31,12 @@ async function carregarNoticias() {
         if (idA || idB) return idA - idB;
         return String(a.titulo || a.descricaoCurta || "").localeCompare(String(b.titulo || b.descricaoCurta || ""), "pt-BR");
       });
+      if (status) {
+        status.textContent = noticiasOrdenadas.length ? "" : "Nenhuma notícia disponível no momento.";
+        status.hidden = noticiasOrdenadas.length > 0;
+      }
+      noticiaPrincipal.hidden = !noticiasOrdenadas.length;
+      if (paginacao) paginacao.hidden = !noticiasOrdenadas.length;
       const totalPaginas = Math.max(1, Math.ceil(noticiasOrdenadas.length / porPagina));
       let paginaAtual = 1;
 
@@ -48,6 +55,7 @@ async function carregarNoticias() {
 
       const renderBolinhas = () => {
         if (!bolinhas) return;
+        const manterFoco = bolinhas.contains(document.activeElement);
         bolinhas.innerHTML = "";
 
         for (let i = 1; i <= totalPaginas; i += 1) {
@@ -63,6 +71,7 @@ async function carregarNoticias() {
             renderPagina();
           });
           bolinhas.appendChild(btn);
+          if (manterFoco && i === paginaAtual) btn.focus();
         }
       };
 
@@ -79,15 +88,13 @@ async function carregarNoticias() {
           if (principalImg) {
             principalImg.loading = "lazy";
             principalImg.decoding = "async";
-            principalImg.src = principal.imagem || "/assets/data/img/logo.png";
-            principalImg.alt = tituloPrincipal;
+            principalImg.src = principal.imagem || "/assets/data/img/Logotipo%20LIGATS.png";
+            principalImg.alt = principal.imagemAlt || principal.dados?.imagemAlt || "";
           }
           if (principalLegenda) {
             principalLegenda.textContent = tituloPrincipal;
           }
-          noticiaPrincipal.onclick = () => {
-            window.location.href = `/pages/noticias-template.html?id=${principal.id}`;
-          };
+          noticiaPrincipal.href = `/pages/noticias-template.html?id=${encodeURIComponent(principal.id)}`;
         }
 
         minis.forEach(noticia => {
@@ -100,16 +107,14 @@ async function carregarNoticias() {
           if (img) {
             img.loading = "lazy";
             img.decoding = "async";
-            img.src = noticia.imagem || "/assets/data/img/logo.png";
-            img.alt = tituloCard;
+            img.src = noticia.imagem || "/assets/data/img/Logotipo%20LIGATS.png";
+            img.alt = noticia.imagemAlt || noticia.dados?.imagemAlt || "";
           }
           if (p) {
             p.textContent = tituloCard;
           }
           if (card) {
-            card.addEventListener("click", () => {
-              window.location.href = `/pages/noticias-template.html?id=${noticia.id}`;
-            });
+            card.href = `/pages/noticias-template.html?id=${encodeURIComponent(noticia.id)}`;
           }
 
           grid.appendChild(clone);
@@ -140,6 +145,8 @@ async function carregarNoticias() {
       renderPagina();
     } catch (error) {
       console.error("Erro ao carregar noticias:", error);
+      const status = document.querySelector(".noticias-status");
+      if (status) { status.hidden = false; status.textContent = "Não foi possível carregar as notícias."; }
     }
 }
 

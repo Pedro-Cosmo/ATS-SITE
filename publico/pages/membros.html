@@ -3,17 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Membros | LIGA ACADÊMICA</title>
+  <title>Membros da LIGATS | GEESFAR/NATS UFRJ-Macaé</title>
+    <meta name="description" content="Conheça os membros da LIGATS na UFRJ-Macaé, suas diretorias e a organização da equipe acadêmica em ensino, pesquisa e extensão.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://geesfar-ufrj.com.br/pages/membros.html">
   <link rel="stylesheet" href="/assets/css/includes.css">
   <link rel="stylesheet" href="/assets/css/pages.css">
 </head>
 <body class="membros-page">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <!----------------------------cabeçalho (include) --------------------------------->
   <div data-include="/includes/header.html"></div>
 
-  <main class="membros-main">
+  <div class="faixa-titulo"><h1 id="titulo-membros">Membros</h1></div>
+
+  <main id="conteudo" tabindex="-1" class="membros-main">
     <section class="membros-intro" aria-labelledby="titulo-membros">
-      <h1 id="titulo-membros">Membros</h1>
       <p>Hall da equipe acadêmica da LIGA ATS.</p>
     </section>
 
@@ -21,7 +26,7 @@
     <h2 id="setor-titulo" class="setor-titulo" aria-live="polite" hidden></h2>
 
     <section class="organograma-section" aria-label="Organograma de membros">
-      <div class="organograma-scroll">
+      <div class="organograma-scroll" tabindex="0" role="region" aria-label="Organograma de membros, com rolagem horizontal">
         <div id="organograma"></div>
       </div>
     </section>

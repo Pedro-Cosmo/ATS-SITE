@@ -1,3 +1,4 @@
+import "./auth.js";
 import { supabase } from "./supabase-client.js";
 
 const BUCKET = "site-images";

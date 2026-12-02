@@ -13,9 +13,15 @@ const gerarIniciais = (nome) => {
 
 const renderMensagem = (grid, mensagem) => {
   grid.innerHTML = "";
-  const aviso = document.createElement("p");
+  const aviso = document.createElement("div");
+  const texto = document.createElement("p");
+  const contato = document.createElement("a");
   aviso.className = "membros-vazio";
-  aviso.textContent = mensagem;
+  texto.textContent = mensagem;
+  contato.href = "#contatos";
+  contato.className = "link-institucional";
+  contato.textContent = "Consultar os contatos institucionais";
+  aviso.append(texto, contato);
   grid.appendChild(aviso);
 };
 
@@ -101,7 +107,7 @@ const carregarColaboradores = async () => {
     renderColaboradores(colaboradores, grid, template);
   } catch (erro) {
     console.error("Erro ao carregar colaboradores:", erro);
-    renderMensagem(grid, "Nao foi possivel carregar a lista de colaboradores.");
+    renderMensagem(grid, "Não foi possível carregar a lista de colaboradores.");
   }
 };
 

@@ -3,26 +3,31 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Noticias</title>
+    <title>Notícias | GEESFAR/NATS UFRJ-Macaé e LIGATS</title>
+    <meta name="description" content="Notícias do GEESFAR/NATS e da LIGATS na UFRJ-Macaé: eventos, pesquisa, ensino, extensão e divulgação científica em saúde.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://geesfar-ufrj.com.br/pages/noticias.html">
     <link rel="stylesheet" href="/assets/css/includes.css">
     <link rel="stylesheet" href="/assets/css/style-prin.css">
   </head>
 
 
   <body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <div data-include="/includes/header.html"></div>
 
-    <main>
+    <main id="conteudo" tabindex="-1">
       <section class="sec-noticias" aria-labelledby="titulo-noticias">
-        <div class="noticias-barra" id="titulo-noticias">NOTICIAS</div>
+        <h1 class="noticias-barra" id="titulo-noticias">Notícias</h1>
 
-        <div class="noticias-conteudo">
-          <article class="noticia-principal">
+        <p class="noticias-status" role="status">Carregando notícias…</p>
+<div class="noticias-conteudo">
+          <a class="noticia-principal" hidden>
             <div class="img-wrapper-grande">
-              <img src="/assets/data/img/evangelion.jpg" alt="Noticia principal" loading="lazy" decoding="async">
-              <p class="legenda-grande">Manchete da noticia principal em destaque</p>
+              <img alt="" loading="lazy" decoding="async">
+              <p class="legenda-grande"></p>
             </div>
-          </article>
+          </a>
 
           <div class="coluna-grid">
             <div class="grid-noticias" id="grid-noticias"></div>
@@ -30,12 +35,7 @@
             <nav class="paginacao" aria-label="Paginacao de noticias">
               <button class="pg-seta is-disabled" type="button" aria-label="Pagina anterior" disabled>‹</button>
 
-              <div class="pg-bolinhas" role="tablist" aria-label="Paginas">
-                <button class="pg-bolinha is-active" type="button" aria-label="Pagina 1" aria-current="page"></button>
-                <button class="pg-bolinha" type="button" aria-label="Pagina 2"></button>
-                <button class="pg-bolinha" type="button" aria-label="Pagina 3"></button>
-                <button class="pg-bolinha" type="button" aria-label="Pagina 4"></button>
-              </div>
+              <div class="pg-bolinhas" role="group" aria-label="Páginas"></div>
 
               <button class="pg-seta" type="button" aria-label="Proxima pagina">›</button>
             </nav>
@@ -43,12 +43,11 @@
         </div>
 
         <template id="template-mini">
-          <div class="card-mini">
+          <a class="card-mini">
             <div class="img-wrapper-mini">
               <img src="" alt="" loading="lazy" decoding="async">
             </div>
-            <p></p>
-          </div>
+            <p></p></a>
         </template>
       </section>
     </main>

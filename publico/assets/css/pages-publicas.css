@@ -8,19 +8,12 @@
 }
 
 
-/* ---------------- SOBRE NÓS ---------------- */
-
-.sobrenos{
+/* ---------------- PÁGINAS INSTITUCIONAIS ---------------- */
+.sobrenos {
   margin: 0;
-  font-family: Arial, sans-serif;
-  color: #222;
-  line-height: 1.6;
-  background: radial-gradient(
-    circle at 0% 0%,
-    #0b3b42 0%,
-    #2f5f5a 60%,
-    #1f3f3a 120%
-  );
+  font-family: Arial, Helvetica, sans-serif;
+  color: #173f35;
+  background: radial-gradient(circle at 0% 0%, #0b3b42 0%, #2f5f5a 60%, #1f3f3a 120%);
 }
 
 main {
@@ -32,72 +25,75 @@ main {
   gap: 2rem;
 }
 
-/* BLOCO INSTITUCIONAL */
-.bloco-institucional {
-  display: flex;
-  gap: 1.5rem;
-  background: #fafaf6;
-  padding: 1.5rem;
+.sobrenos main {
+  width: 100%;
+  max-width: 1100px;
+  min-height: 260px;
+  margin: 32px auto 56px;
+  padding: 0 24px;
+  display: block;
+}
+
+.sobrenos .bloco-institucional {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+  padding: 32px;
+  border: 1px solid #c8d8cc;
   border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(4px);
+  background: #f2f6f2;
 }
 
-.bloco-img img {
-  width: 180px;
-  height: 180px;
-  object-fit: cover;
-  border-radius: 6px;
+.sobrenos .bloco-conteudo { min-width: 0; }
+.sobrenos .bloco-conteudo:only-child { grid-column: 1 / -1; max-width: 78ch; }
+.sobrenos .bloco-conteudo h2 {
+  margin: 28px 0 12px;
+  color: #173f35;
+  font-size: 22px;
+  line-height: 1.35;
+  scroll-margin-top: 24px;
 }
-
-/* Limitar imagens de bloco quando dentro de .bloco-conteudo (index) */
-.bloco-conteudo .bloco-img img {
-  max-width: 320px;
-  width: 100%;
-  height: auto;
+.sobrenos .bloco-conteudo h2:first-child { margin-top: 0; }
+.sobrenos .bloco-conteudo p {
+  margin: 0 0 20px;
+  color: #29483e;
+  font-size: 17px;
+  line-height: 1.75;
+  text-align: left;
 }
-
-/* Se o conteúdo estiver invertido (imagem à direita), reduzir levemente a largura */
-.bloco-conteudo.reverse .bloco-img img {
-  max-width: 280px;
-}
-
-/* Garantir imagens laterais de artigos não extrapolem */
-.artigo-lateral img,
-.img-wrapper-mini img {
-  max-width: 220px;
-  width: 100%;
-  height: auto;
-}
-
-.bloco-conteudo h2 {
-  margin-top: 0;
-  font-size: 1.4rem;
-}
-
-.bloco-conteudo h3 {
-  margin: 1.2rem 0 0.35rem;
-  font-size: 1.05rem;
-  color: #0f3d32;
-}
-
-.bloco-conteudo p {
-  margin-bottom: 1rem;
-  text-align: justify;
-}
+.sobrenos .bloco-conteudo p:last-child { margin-bottom: 0; }
+.sobrenos .bloco-img { min-width: 0; width: 100%; }
+.sobrenos .bloco-img img { display: block; width: 100%; height: auto; border-radius: 6px; object-fit: contain; }
+.sobrenos .pagina-introducao { margin: 0 0 24px; color: #f1f6f4; font-size: 17px; line-height: 1.65; }
+.link-institucional { display: inline-flex; align-items: center; min-height: 40px; color: #173f35; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.link-institucional:hover { color: #285f4c; }
+.membros-vazio .link-institucional { margin-top: 12px; }
+.membros-grid > .membros-vazio { grid-column: 1 / -1; }
 
 @media (max-width: 800px) {
-  .bloco-institucional {
-    flex-direction: column;
-    align-items: center;
-  }
+  .sobrenos .bloco-institucional { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .sobrenos .bloco-img { max-width: 280px; }
+}
 
-  .bloco-img img {
-    width: 100%;
-    max-width: 300px;
-    height: auto;
-  }
+@media (max-width: 560px) {
+  .sobrenos main { margin: 24px auto 40px; padding: 0 20px; }
+  .sobrenos .bloco-institucional { padding: 24px 20px; }
+  .sobrenos .bloco-conteudo p { font-size: 16px; }
+  .sobrenos .bloco-conteudo h2 { font-size: 21px; }
+}
+
+/* ---------------- COORDENAÇÃO ---------------- */
+.coordenacao-lista { display: grid; gap: 24px; }
+.perfil-retrato { width: 100%; max-width: 220px; overflow: hidden; border: 1px solid #d2dfd4; border-radius: 6px; background: #fff; }
+.perfil-foto { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 25%; }
+.perfil-foto-integral { object-fit: contain; object-position: center; }
+.sobrenos .perfil-coordenacao .perfil-cargo { margin: 0 0 6px; color: #356450; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.sobrenos .perfil-coordenacao h2 { margin: 0 0 20px; font-size: clamp(22px, 2.1vw, 28px); line-height: 1.3; }
+.perfil-formacao { margin: 0 0 20px; padding-left: 20px; }
+.perfil-formacao li { margin: 0 0 10px; padding-left: 2px; list-style: disc; color: #29483e; font-size: 17px; line-height: 1.65; }
+@media (max-width: 560px) {
+  .perfil-formacao li { font-size: 16px; }
 }
 
 /* ---------------- ARTIGOS ---------------- */
@@ -119,14 +115,15 @@ main {
   gap: 24px;
   max-width: 1100px;
   margin: 0 auto;
-  padding: 32px 16px;
+  padding: 32px 24px;
 }
 
 .artigo-card {
   display: flex;
   gap: 24px;
-  background-color: #ffffff;
-  border-radius: 12px;
+  background-color: #f2f6f2;
+  border: 1px solid #c8d8cc;
+  border-radius: 8px;
   padding: 20px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -142,15 +139,15 @@ main {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  min-width: 140px;
+  min-width: 132px;
 }
 
-.artigo-lateral img {
-  width: 140px;
-  height: 180px;
-  object-fit: cover;
-  border-radius: 8px;
-  background-color: #f0f0f0;
+.artigo-lateral .documento-pdf {
+  display: block;
+  width: 80px;
+  height: 96px;
+  max-width: 100%;
+  object-fit: contain;
 }
 
 .artigo-conteudo {
@@ -161,9 +158,10 @@ main {
 }
 
 .artigo-conteudo h2 {
-  font-size: 1.3rem;
+  font-size: 22px;
+  line-height: 1.35;
   font-weight: 600;
-  color: #1f2933;
+  color: #173f35;
   margin-bottom: 10px;
 }
 
@@ -205,51 +203,20 @@ main {
   color: #ffffff;
 }
 
-.faixa-titulo {
-  background: #7ef191;
-  color: white;
-  padding: 1.2rem 2rem;
-  text-align: center;
-}
-
-.faixa-titulo.faixa-titulo-noticias {
-  background: linear-gradient(90deg, #2b916f 0%, #1f7b5f 52%, #155441 100%);
-  color: #f3fff8;
-  padding: 14px 0;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border-top: 1px solid rgba(189, 243, 220, 0.4);
-  border-bottom: 1px solid rgba(7, 32, 24, 0.62);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
-}
-
-.faixa-titulo h1 {
-  margin: 0;
-  font-size: 1.6rem;
-  letter-spacing: 0.5px;
-}
-
-.faixa-titulo.faixa-titulo-noticias h1 {
-  font-size: 1.05rem;
-  letter-spacing: inherit;
-}
-
 @media (max-width: 768px) {
   .artigo-card {
     flex-direction: column;
-    align-items: center;
-    text-align: center;
+    align-items: stretch;
+    text-align: left;
   }
   
   .artigo-lateral {
     flex-direction: row;
-    justify-content: center;
+    justify-content: flex-start;
   }
   
   .artigo-conteudo {
-    align-items: center;
+    align-items: stretch;
   }
   
   .btn-detalhe {
@@ -290,9 +257,15 @@ main {
 .artigo-rodape {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
   margin-top: 12px;
 }
+.artigo-rodape .meta { flex: 1 1 240px; min-width: 0; }
+.artigo-rodape .btn-detalhe { flex: 0 0 auto; white-space: nowrap; }
+.artigos .descricao { font-size: 16px; line-height: 1.65; }
+.artigos .meta .autor { font-size: 16px; }
 
 .meta {
   font-size: 0.65rem;
@@ -1218,14 +1191,14 @@ body.pagina-noticia-editorial .related-list a {
 
 .membros-main {
   width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 32px 14px 60px;
+  max-width: 1100px;
+  margin: 32px auto 56px;
+  padding: 0 24px;
 }
 
 .membros-intro {
-  text-align: center;
-  margin-bottom: 28px;
+  text-align: left;
+  margin-bottom: 24px;
 }
 
 .membros-intro h1 {
@@ -1236,8 +1209,9 @@ body.pagina-noticia-editorial .related-list a {
 
 .membros-intro p {
   margin: 0;
-  font-size: 1rem;
-  color: rgba(234, 244, 239, 0.9);
+  font-size: 17px;
+  line-height: 1.65;
+  color: #f1f6f4;
 }
 
 .membros-hall {
@@ -1345,7 +1319,7 @@ body.pagina-noticia-editorial .related-list a {
 
 @media (max-width: 760px) {
   .membros-main {
-    padding: 34px 14px 56px;
+    padding: 0 20px;
   }
 
   .membros-intro h1 {

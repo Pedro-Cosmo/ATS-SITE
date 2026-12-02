@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96" fill="none">
+  <path d="M16 4h32l20 20v60a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8V12a8 8 0 0 1 8-8Z" fill="#f3f7f3" stroke="#24584a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M48 4v20h20" stroke="#24584a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M22 38h32M22 46h24" stroke="#9bb9a7" stroke-width="3" stroke-linecap="round"/>
+  <rect x="3" y="57" width="64" height="27" rx="4" fill="#24584a"/>
+  <text x="35" y="76" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">PDF</text>
+</svg>
