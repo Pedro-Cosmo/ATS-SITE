@@ -74,6 +74,13 @@ export const obterUrlImagem = (path) => {
   return data && data.publicUrl ? data.publicUrl : "";
 };
 
+export const obterUrlDocumento = (path) => {
+  try {
+    const url = new URL(String(path || ""), window.location.origin);
+    return path && ["https:", "http:"].includes(url.protocol) ? url.href : "";
+  } catch { return ""; }
+};
+
 const normalizeImage = (image) => {
   if (typeof image === "string") return { path: image, legenda: "" };
   if (!image || typeof image !== "object") return { path: "", legenda: "" };
@@ -81,6 +88,8 @@ const normalizeImage = (image) => {
   return {
     path: image.path || image.imagem || image.src || "",
     legenda: image.legenda || image.caption || "",
+    alt: image.alt || "",
+    decorativa: image.decorativa === true,
   };
 };
 
@@ -92,7 +101,7 @@ const createFigure = (imageData, resolveImage, className = "") => {
   if (src) {
     const img = createElement("img");
     img.src = src;
-    img.alt = image.legenda || "Imagem da notícia";
+    img.alt = image.decorativa ? "" : image.alt || image.legenda || "Registro visual da notícia; descrição não informada";
     img.loading = "lazy";
     img.decoding = "async";
     figure.appendChild(img);
@@ -169,6 +178,10 @@ const renderTable = (block) => {
 
   const wrapper = createElement("div", "noticia-bloco noticia-bloco-tabela");
   const table = createElement("table");
+  if (block.titulo || block.legenda) table.appendChild(createElement("caption", "", block.titulo || block.legenda));
+  wrapper.tabIndex = 0;
+  wrapper.setAttribute("role", "region");
+  wrapper.setAttribute("aria-label", block.titulo || block.legenda || "Tabela da notícia — role horizontalmente para ler todas as colunas");
 
   if (headers.length) {
     const thead = createElement("thead");

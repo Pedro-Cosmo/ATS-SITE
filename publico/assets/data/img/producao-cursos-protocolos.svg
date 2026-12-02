@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#f7f7f2"/>
+  <g fill="none" stroke="#284c7c" stroke-width="18"><circle cx="-14" cy="-6" r="92"/><circle cx="814" cy="456" r="92"/></g>
+  <g transform="translate(298 66)" fill="none" stroke="#153c70" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="28" width="119" height="147" rx="8"/><rect x="74" y="13" width="52" height="28" rx="6" fill="#f7f7f2"/><path d="m58 70 8 8 14-17M93 70h44m-79 35 8 8 14-17M93 105h44m-79 35 8 8 14-17M93 140h28"/><circle cx="165" cy="154" r="34" fill="#f7f7f2"/><path d="m157 137 23 17-23 17Z" fill="#153c70" stroke-linejoin="round"/></g>
+  <g fill="#153c70" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="700" text-anchor="middle"><text x="400" y="320">CURSOS E</text><text x="400" y="367">PROTOCOLOS</text></g>
+  <path d="M367 391h66" stroke="#153c70" stroke-width="6" stroke-linecap="round"/>
+</svg>

@@ -48,14 +48,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (adminError || isAdmin !== true) {
         await supabase.auth.signOut();
-        setStatus("Este usu\u00e1rio n\u00e3o tem permiss\u00e3o de administrador.", "error");
+        setStatus("Não foi possível autorizar o acesso administrativo.", "error");
         return;
       }
 
       setStatus("Login realizado.", "success");
 
       const params = new URLSearchParams(window.location.search);
-      window.location.href = params.get("redirect") || "/pages/admin.html";
+      const destination = new URL(params.get("redirect") || "/pages/admin.html", window.location.origin);
+      const adminPaths = new Set([
+        "/pages/admin.html", "/pages/admin-noticias.html", "/pages/admin-artigos.html",
+        "/pages/admin-tccs.html", "/pages/admin-membros.html", "/pages/admin-colaboradores.html",
+      ]);
+      window.location.href = destination.origin === window.location.origin && adminPaths.has(destination.pathname)
+        ? destination.pathname + destination.search
+        : "/pages/admin.html";
     } catch (error) {
       setStatus("N\u00e3o foi poss\u00edvel entrar agora. Tente novamente.", "error");
     } finally {

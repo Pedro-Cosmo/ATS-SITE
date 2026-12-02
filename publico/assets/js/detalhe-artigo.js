@@ -1,23 +1,24 @@
 import { buscarConteudoPorId, buscarConteudosComFallback } from "./carregar-conteudos.js";
+import { atualizarSeoConteudo, impedirIndexacaoConteudo } from "./seo-conteudo.js";
 
 const carregarDetalheArtigo = async () => {
   const params = new URLSearchParams(window.location.search);
   const id = params.get("id");
 
-  if (!id) return;
+  if (!id) { impedirIndexacaoConteudo(); document.getElementById("titulo").textContent = "Artigo não encontrado"; return; }
 
   const artigo = await buscarConteudoPorId("artigo", id, "/assets/data/dados.json");
-  if (!artigo) return;
+  if (!artigo) { impedirIndexacaoConteudo(); document.getElementById("titulo").textContent = "Artigo não encontrado"; return; }
 
   document.getElementById("titulo").textContent = artigo.titulo || "Sem titulo";
   document.getElementById("descricao-longa").textContent = artigo.descricaoLonga || artigo.descricaoCurta || "";
-  document.title = artigo.titulo || "Artigo";
+  atualizarSeoConteudo(artigo, "/pages/artigo-template.html");
 
   const autorEl = document.getElementById("autor");
   if (autorEl) {
     autorEl.textContent = Array.isArray(artigo.autores) && artigo.autores.length
       ? `Autor(es): ${artigo.autores.join(", ")}`
-      : "Liga ATS";
+      : "";
   }
 
   const relatedEl = document.getElementById("related");
@@ -30,7 +31,7 @@ const carregarDetalheArtigo = async () => {
     .forEach((item) => {
       const li = document.createElement("li");
       const link = document.createElement("a");
-      link.href = `/pages/artigo-template.html?id=${item.id}`;
+      link.href = `/pages/artigo-template.html?id=${encodeURIComponent(item.id)}`;
       link.textContent = item.titulo || `Artigo ${item.id}`;
       li.appendChild(link);
       relatedEl.appendChild(li);

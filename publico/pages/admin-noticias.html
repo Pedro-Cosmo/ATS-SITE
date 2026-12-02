@@ -4,13 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Adicionar Not&iacute;cias | LIGATS</title>
+  <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="/assets/css/includes.css">
   <link rel="stylesheet" href="/assets/css/pages.css">
 </head>
 <body class="admin-page">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <div data-include="/includes/header.html"></div>
 
-  <main class="admin-main admin-news-editor-page" data-admin-form-page data-admin-content-type="noticias">
+  <main hidden id="conteudo" tabindex="-1" class="admin-main admin-news-editor-page" data-admin-form-page data-admin-content-type="noticias">
     <section class="admin-shell" aria-labelledby="titulo-admin-form">
       <div class="admin-topbar">
         <div>
@@ -101,6 +103,8 @@
             <div class="admin-news-blocks" data-news-block-list></div>
           </section>
 
+          <label class="admin-field"><span>Descrição alternativa da capa</span><input type="text" data-admin-field="imagemAlt"></label>
+          <label class="admin-field"><span><input type="checkbox" data-admin-field="imagemDecorativa"> Capa decorativa</span></label>
           <div class="admin-form-actions">
             <button class="admin-button" id="admin-form-save-supabase" type="submit">Salvar not&iacute;cia</button>
             <button class="admin-button admin-button-secondary" id="admin-form-clear" type="button">Limpar formul&aacute;rio</button>

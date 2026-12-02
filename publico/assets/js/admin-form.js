@@ -1,3 +1,4 @@
+import "./auth.js";
 import { salvarConteudo } from "./admin-conteudos.js";
 import { definirPdfTcc, limparPdfTcc, uploadPdfTcc } from "./admin-tccs.js";
 import { supabase } from "./supabase-client.js";
@@ -197,6 +198,8 @@ import {
     return {
       path: getBlockImagePath(input, preview),
       legenda: caption ? caption.value.trim() : "",
+      alt: container.querySelector("[data-news-image-alt]")?.value.trim() || "",
+      decorativa: container.querySelector("[data-news-image-decorative]")?.checked || false,
     };
   };
 
@@ -231,6 +234,7 @@ import {
       if (type === "tabela") {
         return {
           tipo: type,
+          titulo: block.querySelector("[data-table-title]")?.value.trim() || "",
           cabecalhos: Array.from(block.querySelectorAll("[data-table-header]"))
             .map((input) => input.value.trim()),
           linhas: Array.from(block.querySelectorAll("[data-table-row]"))
@@ -255,6 +259,8 @@ import {
       titulo: title,
       descricaoCurta: getFieldValue(page, "descricaoCurta"),
       imagem: imagePath,
+      imagemAlt: getFieldValue(page, "imagemAlt"),
+      imagemDecorativa: page.querySelector('[data-admin-field="imagemDecorativa"]')?.checked || false,
       autores: getRepeatValues(page, "autores"),
       palavrasChave: getRepeatValues(page, "palavrasChave"),
     };
@@ -482,7 +488,18 @@ import {
     caption.type = "text";
     caption.dataset.newsImageCaption = "";
     captionField.appendChild(caption);
-    item.append(field, captionField);
+    const altField = createElement("label", "admin-field");
+    altField.appendChild(createElement("span", "", "Descrição alternativa da imagem"));
+    const altInput = createElement("input");
+    altInput.type = "text";
+    altInput.dataset.newsImageAlt = "";
+    altField.appendChild(altInput);
+    const decorativeField = createElement("label", "admin-field");
+    const decorativeInput = createElement("input");
+    decorativeInput.type = "checkbox";
+    decorativeInput.dataset.newsImageDecorative = "";
+    decorativeField.append(decorativeInput, document.createTextNode("Imagem decorativa"));
+    item.append(field, captionField, altField, decorativeField);
 
     if (removable) {
       const remove = createButton("Remover imagem", "admin-button admin-button-danger admin-block-remove-image");
@@ -507,6 +524,13 @@ import {
   };
 
   const createTableEditor = (block, page) => {
+    const titleField = createElement("label", "admin-field");
+    titleField.appendChild(createElement("span", "", "Título da tabela (opcional)"));
+    const titleInput = createElement("input");
+    titleInput.type = "text";
+    titleInput.dataset.tableTitle = "";
+    titleField.appendChild(titleInput);
+    block.appendChild(titleField);
     const table = createElement("table", "admin-editable-table");
     const thead = createElement("thead");
     const headerRow = createElement("tr");
@@ -519,11 +543,13 @@ import {
       input.type = "text";
       input.value = value;
       input.dataset[kind] = "";
+      input.setAttribute("aria-label", kind === "tableHeader" ? "Título da coluna" : "Valor da célula");
       return input;
     };
 
     const addColumn = () => {
       const th = createElement("th");
+      th.scope = "col";
       th.appendChild(createTableInput("tableHeader", `Coluna ${headerRow.children.length + 1}`));
       headerRow.appendChild(th);
       Array.from(tbody.rows).forEach((row) => {
@@ -925,5 +951,6 @@ import {
     renderCurrentPreview(page, config, elements);
   };
 
-  document.addEventListener("DOMContentLoaded", initPage);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPage);
+  else initPage();
 })();
