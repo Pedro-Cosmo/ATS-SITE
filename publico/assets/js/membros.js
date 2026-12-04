@@ -1,4 +1,5 @@
 import { supabase } from "./supabase-client.js";
+import { normalizarUrlLattes } from "./lattes.js";
 
 const PLACEHOLDER = "/assets/data/img/membro-placeholder.png";
 const TODOS_OS_MEMBROS = Symbol("todos-os-membros");
@@ -65,8 +66,15 @@ function createNodeElement(node) {
   const li = document.createElement("li");
   li.className = "organograma-node";
 
-  const card = document.createElement("div");
+  const lattesUrl = normalizarUrlLattes(node.lattes_url);
+  const card = document.createElement(lattesUrl ? "a" : "div");
   card.className = "organograma-card";
+  if (lattesUrl) {
+    card.href = lattesUrl;
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
+    card.setAttribute("aria-label", `Abrir Currículo Lattes de ${node.nome || "membro"} em nova aba`);
+  }
 
   const img = document.createElement("img");
   img.className = "organograma-foto";
@@ -99,6 +107,12 @@ function createNodeElement(node) {
   info.appendChild(nome);
   info.appendChild(cargo);
   info.appendChild(setor);
+  if (lattesUrl) {
+    const lattes = document.createElement("span");
+    lattes.className = "organograma-lattes";
+    lattes.textContent = "Currículo Lattes";
+    info.appendChild(lattes);
+  }
 
   card.appendChild(img);
   card.appendChild(info);
@@ -255,7 +269,7 @@ async function carregarMembros() {
   try {
     const { data, error } = await supabase
       .from("membros")
-      .select("id, nome, cargo, setor, foto_path, supervisor_id, ordem")
+      .select("id, nome, cargo, setor, foto_path, supervisor_id, ordem, lattes_url")
       .eq("ativo", true)
       .order("ordem", { ascending: true })
       .order("nome", { ascending: true });
