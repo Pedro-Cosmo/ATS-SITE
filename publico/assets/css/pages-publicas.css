@@ -1214,6 +1214,11 @@ body.pagina-noticia-editorial .related-list a {
   color: #f1f6f4;
 }
 
+.membros-intro-equipe p {
+  text-align: center;
+  font-size: 20px;
+}
+
 .membros-hall {
   width: 100%;
 }

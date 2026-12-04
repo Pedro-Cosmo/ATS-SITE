@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "nome": "Rebeca Reis e Silva",
+    "descricao": "Farmacêutica e Mestre em Ciências pela UFRJ Campus Macaé. Doutoranda em Saúde Pública pela ENSP/Fiocruz.",
+    "imagem": "/assets/data/img/colaboradora-rebeca-reis-e-silva.jpeg"
+  },
+  {
+    "nome": "Jessica Fernandes",
+    "descricao": "Farmacêutica e Mestre em Ciências pela UFRJ Campus Macaé. Doutoranda pelo GAFAR/UFF.",
+    "imagem": "/assets/data/img/colaboradora-jessica-fernandes.jpeg"
+  }
+]

@@ -18,7 +18,7 @@ const renderMensagem = (grid, mensagem) => {
   const contato = document.createElement("a");
   aviso.className = "membros-vazio";
   texto.textContent = mensagem;
-  contato.href = "#contatos";
+  contato.href = "/pages/contatos.html";
   contato.className = "link-institucional";
   contato.textContent = "Consultar os contatos institucionais";
   aviso.append(texto, contato);
@@ -99,14 +99,27 @@ const carregarColaboradores = async () => {
 
     const colaboradores = Array.isArray(data) ? data : [];
 
+    if (colaboradores.length) {
+      renderColaboradores(colaboradores, grid, template);
+      return;
+    }
+  } catch (erro) {
+    console.error("Erro ao carregar colaboradores:", erro);
+  }
+
+  try {
+    const response = await fetch("/assets/data/json/colaboradores.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status} ao carregar colaboradores locais.`);
+    const colaboradores = await response.json();
+    if (!Array.isArray(colaboradores)) throw new Error("Lista local de colaboradores inválida.");
     if (!colaboradores.length) {
       renderMensagem(grid, "Nenhum colaborador cadastrado no momento.");
       return;
     }
-
+    colaboradores.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
     renderColaboradores(colaboradores, grid, template);
   } catch (erro) {
-    console.error("Erro ao carregar colaboradores:", erro);
+    console.error("Erro ao carregar colaboradores locais:", erro);
     renderMensagem(grid, "Não foi possível carregar a lista de colaboradores.");
   }
 };
