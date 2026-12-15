@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Adicionar Artigos | LIGATS</title>
+  <title>Gerenciar artigos | LIGATS</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="/assets/css/includes.css">
   <link rel="stylesheet" href="/assets/css/pages.css">
@@ -16,8 +16,7 @@
     <section class="admin-shell" aria-labelledby="titulo-admin-form">
       <div class="admin-topbar">
         <div>
-          <p class="admin-eyebrow">Artigos</p>
-          <h1 id="titulo-admin-form">Adicionar artigo</h1>
+          <h1 id="titulo-admin-form">Gerenciar artigos</h1>
         </div>
 
         <div class="admin-topbar-actions">
@@ -26,9 +25,23 @@
         </div>
       </div>
 
+      <form class="admin-tool-panel" id="admin-artigo-seletor" method="get">
+        <label class="admin-field">
+          <span>Artigo para editar</span>
+          <select name="editar" id="admin-artigo-editar" required disabled>
+            <option value="">Selecione um artigo</option>
+          </select>
+        </label>
+        <div class="admin-form-actions">
+          <button class="admin-button admin-button-secondary" type="submit" disabled>Editar artigo</button>
+          <a class="admin-button admin-button-secondary" href="/pages/admin-artigos.html">Novo artigo</a>
+        </div>
+        <p class="admin-status" id="admin-artigo-lista-status" role="status"></p>
+      </form>
+
       <div class="admin-form-layout">
         <form class="admin-tool-panel admin-content-form" id="admin-content-form">
-          <h2>Dados do artigo</h2>
+          <h2 id="admin-artigo-form-titulo">Adicionar artigo</h2>
 
           <div class="admin-form-grid">
             <label class="admin-field admin-field-wide">
@@ -38,7 +51,7 @@
 
             <label class="admin-field admin-field-wide">
               <span>Descri&ccedil;&atilde;o curta</span>
-              <input type="text" name="descricaoCurta" data-admin-field="descricaoCurta" required>
+              <input type="text" name="descricaoCurta" data-admin-field="descricaoCurta">
             </label>
 
             <label class="admin-field admin-field-wide">
@@ -49,6 +62,22 @@
             <label class="admin-field">
               <span>Ano</span>
               <input type="number" name="ano" data-admin-field="ano" min="1900" max="2100" step="1" required>
+            </label>
+
+            <label class="admin-field">
+              <span>Periódico</span>
+              <input type="text" name="periodico" data-admin-field="periodico">
+            </label>
+
+            <label class="admin-field">
+              <span>DOI</span>
+              <input type="text" name="doi" data-admin-field="doi" placeholder="10.…">
+            </label>
+
+            <label class="admin-field admin-field-wide">
+              <span>Link oficial</span>
+              <input type="url" name="urlOficial" data-admin-field="urlOficial" inputmode="url">
+              <small>Informe o link oficial, o DOI ou envie um PDF.</small>
             </label>
           </div>
 
@@ -90,7 +119,7 @@
             </div>
 
             <div class="admin-field">
-              <span>PDF</span>
+              <span>PDF opcional se houver link ou DOI</span>
               <div class="admin-dropzone" data-file-drop="pdf">
                 <input type="file" accept="application/pdf,.pdf" data-file-input="pdf">
                 <div class="admin-dropzone-copy">

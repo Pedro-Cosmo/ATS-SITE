@@ -1,5 +1,7 @@
 import { buscarConteudoPorId, buscarConteudosComFallback } from "./carregar-conteudos.js";
 import { atualizarSeoConteudo, impedirIndexacaoConteudo } from "./seo-conteudo.js";
+import { ARQUIVO_ARTIGOS, obterLinkOficial, ordenarArtigos } from "./artigos.js";
+import { obterUrlDocumento } from "./noticia-blocos.js";
 
 const carregarDetalheArtigo = async () => {
   const params = new URLSearchParams(window.location.search);
@@ -7,7 +9,7 @@ const carregarDetalheArtigo = async () => {
 
   if (!id) { impedirIndexacaoConteudo(); document.getElementById("titulo").textContent = "Artigo não encontrado"; return; }
 
-  const artigo = await buscarConteudoPorId("artigo", id, "/assets/data/dados.json");
+  const artigo = await buscarConteudoPorId("artigo", id, ARQUIVO_ARTIGOS);
   if (!artigo) { impedirIndexacaoConteudo(); document.getElementById("titulo").textContent = "Artigo não encontrado"; return; }
 
   document.getElementById("titulo").textContent = artigo.titulo || "Sem titulo";
@@ -21,11 +23,22 @@ const carregarDetalheArtigo = async () => {
       : "";
   }
 
+  document.getElementById("artigo-referencia").textContent = [artigo.periodico, artigo.ano, artigo.doi].filter(Boolean).join(" · ");
+  const paginaOficial = obterLinkOficial(artigo);
+  const pdf = obterUrlDocumento(artigo.pdf);
+  const link = document.getElementById("artigo-publicacao");
+  if (paginaOficial || pdf) {
+    link.href = paginaOficial || pdf;
+    link.textContent = paginaOficial ? "Acessar publicação" : "Abrir PDF";
+    link.parentElement.hidden = false;
+  }
+
   const relatedEl = document.getElementById("related");
   if (!relatedEl) return;
 
-  const artigos = await buscarConteudosComFallback("artigo", "/assets/data/dados.json");
+  const artigos = await buscarConteudosComFallback("artigo", ARQUIVO_ARTIGOS);
   artigos
+    .sort(ordenarArtigos)
     .filter((item) => String(item.id) !== String(artigo.id))
     .slice(0, 5)
     .forEach((item) => {

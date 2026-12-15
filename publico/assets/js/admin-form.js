@@ -2,10 +2,14 @@ import "./auth.js";
 import { salvarConteudo } from "./admin-conteudos.js";
 import { definirPdfTcc, limparPdfTcc, uploadPdfTcc } from "./admin-tccs.js";
 import { supabase } from "./supabase-client.js";
+import { ARQUIVO_ARTIGOS, normalizarDoi, normalizarLinkOficial, obterLinkOficial, ordenarArtigos } from "./artigos.js";
+import { buscarConteudosComFallback } from "./carregar-conteudos.js";
 import {
   formatarAutoresNoticia,
   formatarDataPublicacao,
   normalizarDataHoraPublicacao,
+  obterUrlDocumento,
+  obterUrlImagem,
   renderizarBlocosNoticia,
   SITE_IMAGE_BUCKET,
 } from "./noticia-blocos.js";
@@ -28,7 +32,7 @@ import {
       imageFolder: "artigos",
       storagePdfFolder: "artigos",
       requiresAuthor: true,
-      requiresPdf: true,
+      requiresPdf: false,
       requiresYear: true,
       requiresDate: false,
       saveLabel: "artigo",
@@ -50,6 +54,7 @@ import {
   const PDF_EXTENSIONS = [".pdf"];
 
   const state = {
+    article: null,
     files: {
       imagem: null,
       pdf: null,
@@ -250,15 +255,15 @@ import {
   const buildContentObject = (page, config, preview = false) => {
     const title = getFieldValue(page, "titulo");
     const imageInput = page.querySelector('[data-file-input="imagem"]');
-    const imagePath = preview && state.imagePreviewUrl
-      ? state.imagePreviewUrl
-      : imageInput?.dataset.storagePath || "";
+    const article = config.tipo === "artigo" ? state.article : null;
+    const imagePath = imageInput?.dataset.storagePath || article?.imagemPath || "";
     const item = {
-      id: generateId(title, config),
+      ...article?.dados,
+      id: article?.id ?? generateId(title, config),
       tipo: config.tipo,
       titulo: title,
       descricaoCurta: getFieldValue(page, "descricaoCurta"),
-      imagem: imagePath,
+      imagem: preview ? state.imagePreviewUrl || obterUrlImagem(imagePath) : imagePath,
       imagemAlt: getFieldValue(page, "imagemAlt"),
       imagemDecorativa: page.querySelector('[data-admin-field="imagemDecorativa"]')?.checked || false,
       autores: getRepeatValues(page, "autores"),
@@ -275,8 +280,21 @@ import {
 
     const year = getFieldValue(page, "ano");
     item.descricaoLonga = getFieldValue(page, "descricaoLonga");
-    item.pdf = page.querySelector('[data-file-input="pdf"]')?.dataset.storagePath || "";
+    const pdfInput = page.querySelector('[data-file-input="pdf"]');
+    item.pdf = pdfInput?.dataset.storagePath || article?.pdf || "";
     item.ano = isNumericYear(year) ? Number(year) : year;
+
+    if (config.tipo === "artigo") {
+      if (article) {
+        item.slug = String(article.id);
+        item.supabaseId = article.supabaseId;
+        item.data = article.data;
+      }
+      item.periodico = getFieldValue(page, "periodico");
+      item.doi = getFieldValue(page, "doi");
+      item.urlOficial = getFieldValue(page, "urlOficial");
+      if (pdfInput?.dataset.pdfStoragePath) item.pdfStoragePath = pdfInput.dataset.pdfStoragePath;
+    }
 
     if (config.tipo === "tcc") {
       item.orientador = getFieldValue(page, "orientador");
@@ -318,13 +336,19 @@ import {
     const warnings = [];
 
     if (!item.titulo) errors.push("Informe o título.");
-    if (!item.descricaoCurta) errors.push("Informe a descrição curta.");
-    if (config.requiresAuthor && !item.autores.length) errors.push("Adicione ao menos um autor.");
+    if (config.tipo !== "artigo" && !item.descricaoCurta) errors.push("Informe a descrição curta.");
+    const legacyWithoutAuthors = state.article && !state.article.autores?.length;
+    if (config.requiresAuthor && !item.autores.length && !legacyWithoutAuthors) errors.push("Adicione ao menos um autor.");
     if (config.requiresYear && !isNumericYear(item.ano)) errors.push("Informe um ano numérico com 4 dígitos.");
     if (config.requiresDate && (!isValidDate(item.data) || !normalizarDataHoraPublicacao(item.publicadoEm))) {
       errors.push("Informe uma data e hora de publicação válidas.");
     }
     if (config.requiresPdf && !state.files.pdf && !item.pdf) errors.push("Selecione um PDF.");
+    if (config.tipo === "artigo") {
+      if (item.doi && !normalizarDoi(item.doi)) errors.push("Informe um DOI válido, começando com 10.");
+      if (item.urlOficial && !normalizarLinkOficial(item.urlOficial)) errors.push("Informe um link oficial com http ou https.");
+      if (!state.files.pdf && !item.pdf && !obterLinkOficial(item)) errors.push("Informe o link oficial, o DOI ou selecione um PDF.");
+    }
     if (config.tipo === "noticia") errors.push(...validateNewsBlocks(item.blocos));
     if (!item.imagem) warnings.push("Imagem de capa não selecionada. Ela é opcional, mas recomendada.");
 
@@ -410,7 +434,10 @@ import {
     addPreviewLine(list, "Ano", item.ano || "");
     addPreviewLine(list, "Orientador", item.orientador || "");
     addPreviewLine(list, "Curso", item.curso || "");
-    addPreviewLine(list, "PDF", item.pdf || "", true);
+    addPreviewLine(list, "Periódico", item.periodico);
+    addPreviewLine(list, "DOI", item.doi);
+    addPreviewLine(list, "Publicação", obterLinkOficial(item), true);
+    addPreviewLine(list, "PDF", obterUrlDocumento(item.pdf), true);
     container.append(title, description);
 
     if (item.imagem) {
@@ -742,14 +769,17 @@ import {
       return;
     }
 
-    if (kind === "pdf" && config.requiresPdf && !definirPdfTcc(file)) {
+    if (kind === "pdf" && !definirPdfTcc(file)) {
       state.files.pdf = null;
       setStatus(elements.formStatus, "Selecione um PDF válido de até 10 MB.", "error");
       return;
     }
 
     state.files[kind] = file;
-    if (input) input.dataset.storagePath = "";
+    if (input) {
+      input.dataset.storagePath = "";
+      delete input.dataset.pdfStoragePath;
+    }
 
     if (kind === "imagem") {
       if (state.imagePreviewUrl) URL.revokeObjectURL(state.imagePreviewUrl);
@@ -852,6 +882,7 @@ import {
     page.querySelectorAll("[data-file-input]").forEach((input) => {
       input.value = "";
       input.dataset.storagePath = "";
+      delete input.dataset.pdfStoragePath;
     });
     page.querySelectorAll("[data-file-feedback]").forEach((element) => {
       element.textContent = "";
@@ -877,7 +908,63 @@ import {
     setStatus(elements.formStatus, "Formulário limpo.", "success");
   };
 
+  const loadArticleManager = async (page, elements) => {
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get("editar");
+    const selector = page.querySelector("#admin-artigo-editar");
+    const status = page.querySelector("#admin-artigo-lista-status");
+    if (editId) elements.form.hidden = true;
+    setStatus(status, "Carregando artigos…");
+
+    try {
+      const articles = await buscarConteudosComFallback("artigo", ARQUIVO_ARTIGOS, { propagarErro: true });
+      articles.sort(ordenarArtigos);
+      for (const article of articles) {
+        selector.add(new Option(`${article.ano || ""} · ${article.titulo}`, article.id));
+      }
+      selector.disabled = !articles.length;
+      selector.form.querySelector('button[type="submit"]').disabled = !articles.length;
+      setStatus(status, articles.length ? "" : "Nenhum artigo cadastrado.");
+      if (!editId) return;
+
+      const article = articles.find((item) => String(item.id) === editId);
+      if (!article) {
+        setStatus(status, "Artigo não encontrado. Selecione outro artigo.", "error");
+        return;
+      }
+
+      state.article = article;
+      selector.value = editId;
+      page.querySelector("#admin-artigo-form-titulo").textContent = "Editar artigo";
+      elements.saveButton.textContent = "Salvar alterações";
+      elements.clearButton.hidden = true;
+      for (const field of elements.form.querySelectorAll("[data-admin-field]")) {
+        const value = article[field.dataset.adminField];
+        if (field.type === "checkbox") field.checked = value === true;
+        else field.value = value ?? "";
+      }
+      for (const control of elements.form.querySelectorAll("[data-repeat-list]")) {
+        for (const value of article[control.dataset.repeatList] || []) addRepeatItem(control, value, page);
+      }
+      if (article.pdf) page.querySelector('[data-file-feedback="pdf"]').textContent = "PDF atual salvo.";
+      if (article.imagemPath) page.querySelector('[data-file-feedback="imagem"]').textContent = "Capa atual salva.";
+      elements.form.hidden = false;
+      notifyPreview(page);
+      if (params.has("salvo")) {
+        setStatus(elements.formStatus, "Artigo salvo com sucesso.", "success");
+        params.delete("salvo");
+        window.history.replaceState(null, "", `?${params}`);
+        elements.formStatus.tabIndex = -1;
+        elements.formStatus.focus();
+      }
+    } catch (error) {
+      console.error("Erro ao listar artigos:", error);
+      setStatus(status, "Não foi possível carregar os artigos. Atualize a página para tentar novamente.", "error");
+    }
+  };
+
   const saveToSupabase = async (page, config, elements) => {
+    if (elements.saveButton.disabled) return;
     const previewItem = buildContentObject(page, config, true);
     const validation = validateContent(previewItem, config);
     if (validation.errors.length) {
@@ -886,27 +973,34 @@ import {
     }
 
     elements.saveButton.disabled = true;
+    if (config.tipo === "artigo") elements.form.inert = true;
     try {
       await uploadSelectedImages(page, config, previewItem.titulo, elements);
       const item = buildContentObject(page, config, false);
 
-      if (config.requiresPdf && !item.pdf) {
+      const pdfInput = page.querySelector('[data-file-input="pdf"]');
+      if (state.files.pdf && !pdfInput?.dataset.storagePath) {
         setStatus(elements.formStatus, `Enviando PDF do ${config.saveLabel}...`);
         const pdfUpload = await uploadPdfTcc(item.titulo, config.storagePdfFolder);
         item.pdf = pdfUpload.publicUrl;
         item.pdfStoragePath = pdfUpload.path;
-        const pdfInput = page.querySelector('[data-file-input="pdf"]');
-        if (pdfInput) pdfInput.dataset.storagePath = pdfUpload.publicUrl;
+        if (pdfInput) {
+          pdfInput.dataset.storagePath = pdfUpload.publicUrl;
+          pdfInput.dataset.pdfStoragePath = pdfUpload.path;
+        }
       }
 
       setStatus(elements.formStatus, `Salvando ${config.saveLabel} no Supabase...`);
+      if (config.tipo === "artigo") {
+        item.doi = normalizarDoi(item.doi);
+        item.urlOficial = normalizarLinkOficial(item.urlOficial);
+        const saved = await salvarConteudo(item);
+        window.location.replace(`?${new URLSearchParams({ editar: saved.slug, salvo: "1" })}`);
+        return;
+      }
       await salvarConteudo(item);
       const warning = validation.warnings.length ? ` ${validation.warnings.join(" ")}` : "";
-      const successLabel = config.tipo === "noticia"
-        ? "Notícia salva"
-        : config.tipo === "artigo"
-          ? "Artigo salvo"
-          : "TCC salvo";
+      const successLabel = config.tipo === "noticia" ? "Notícia salva" : "TCC salvo";
       setStatus(elements.formStatus, `${successLabel} no Supabase com sucesso.${warning}`, validation.warnings.length ? "warning" : "success");
       renderCurrentPreview(page, config, elements);
     } catch (error) {
@@ -915,6 +1009,7 @@ import {
       setStatus(elements.formStatus, `Não foi possível salvar ${config.saveLabel}: ${message}`, "error");
     } finally {
       elements.saveButton.disabled = false;
+      if (config.tipo === "artigo") elements.form.inert = false;
     }
   };
 
@@ -949,6 +1044,7 @@ import {
     elements.clearButton?.addEventListener("click", () => clearForm(page, config, elements));
 
     renderCurrentPreview(page, config, elements);
+    if (config.tipo === "artigo") loadArticleManager(page, elements);
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPage);

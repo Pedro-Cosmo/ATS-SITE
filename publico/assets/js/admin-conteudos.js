@@ -14,7 +14,7 @@ export function montarLinhaConteudo(objeto) {
 
   return {
     tipo: objeto.tipo,
-    slug: `${objeto.tipo}-${slugBase}`,
+    slug: objeto.slug || `${objeto.tipo}-${slugBase}`,
     titulo: objeto.titulo,
     descricao_curta: objeto.descricaoCurta || null,
     descricao_longa: objeto.descricaoLonga || null,
@@ -35,7 +35,7 @@ export async function salvarConteudo(objeto) {
   const linha = montarLinhaConteudo(objeto);
   let existingId = objeto.supabaseId || null;
 
-  if (!existingId) {
+  if (!existingId && objeto.tipo !== "artigo") {
     const { data: existing, error: searchError } = await supabase
       .from("conteudos")
       .select("id")
@@ -52,7 +52,7 @@ export async function salvarConteudo(objeto) {
   }
 
   const query = existingId
-    ? supabase.from("conteudos").update(linha).eq("id", existingId)
+    ? supabase.from("conteudos").update(linha).eq("id", existingId).eq("tipo", objeto.tipo)
     : supabase.from("conteudos").insert(linha);
   const { data, error } = await query.select().single();
 

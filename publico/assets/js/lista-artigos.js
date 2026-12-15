@@ -1,16 +1,11 @@
 import { obterUrlDocumento } from "./noticia-blocos.js";
 import { buscarConteudosComFallback } from "./carregar-conteudos.js";
+import { ARQUIVO_ARTIGOS, obterLinkOficial, ordenarArtigos } from "./artigos.js";
 
 const carregarArtigos = async () => {
   try {
-    const artigos = await buscarConteudosComFallback("artigo", "/assets/data/dados.json");
-
-    artigos.sort((a, b) => {
-      const anoA = Number(a.ano) || 0;
-      const anoB = Number(b.ano) || 0;
-      if (anoA !== anoB) return anoB - anoA;
-      return (a.titulo || "").localeCompare(b.titulo || "", "pt-BR");
-    });
+    const artigos = await buscarConteudosComFallback("artigo", ARQUIVO_ARTIGOS);
+    artigos.sort(ordenarArtigos);
 
     const container = document.getElementById("artigos-container");
     const template = document.getElementById("template-artigo");
@@ -89,6 +84,8 @@ const carregarArtigos = async () => {
         const btnDetalhe = clone.querySelector(".btn-detalhe");
         const autorEl = clone.querySelector(".autor");
         const tagsEl = clone.querySelector(".tags");
+        const pdfUrl = obterUrlDocumento(artigo.pdf);
+        const linkOficial = obterLinkOficial(artigo);
 
         if (h2) {
           h2.textContent = artigo.titulo || "Sem titulo";
@@ -107,10 +104,9 @@ const carregarArtigos = async () => {
         }
 
         if (linkPdf) {
-          const pdfUrl = obterUrlDocumento(artigo.pdf);
-          linkPdf.hidden = !pdfUrl;
           if (pdfUrl) linkPdf.href = pdfUrl;
-          linkPdf.setAttribute("aria-label", "Baixar PDF: " + artigo.titulo);
+          else clone.querySelector(".artigo-lateral")?.remove();
+          linkPdf.setAttribute("aria-label", `Baixar PDF de ${artigo.titulo}`);
         }
 
         if (autorEl) {
@@ -120,21 +116,18 @@ const carregarArtigos = async () => {
         }
 
         if (tagsEl) {
-          tagsEl.textContent = artigo.ano ? String(artigo.ano) : "";
+          tagsEl.textContent = [artigo.periodico, artigo.ano].filter(Boolean).join(" · ");
         }
 
         if (btnDetalhe) {
-          const pdfUrl = obterUrlDocumento(artigo.pdf);
-          btnDetalhe.hidden = !pdfUrl;
-          btnDetalhe.setAttribute("aria-label", "Abrir PDF: " + artigo.titulo);
-          btnDetalhe.addEventListener("click", () => {
-            if (pdfUrl) {
-              window.open(pdfUrl, "_blank", "noopener,noreferrer");
-              return;
-            }
-
-            window.location.href = `/pages/artigo-template.html?id=${artigo.id}`;
-          });
+          const url = linkOficial || pdfUrl;
+          if (url) {
+            const label = linkOficial ? "Acessar publicação" : "Abrir PDF";
+            btnDetalhe.href = url;
+            btnDetalhe.textContent = label;
+            btnDetalhe.setAttribute("aria-label", `${label} de ${artigo.titulo}`);
+            btnDetalhe.hidden = false;
+          }
         }
 
         container.appendChild(clone);
