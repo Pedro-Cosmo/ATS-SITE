@@ -63,6 +63,14 @@ main {
   text-align: left;
 }
 .sobrenos .bloco-conteudo p:last-child { margin-bottom: 0; }
+.sobrenos .projetos-em-andamento {
+  margin: 0;
+  padding-inline-start: 1.4em;
+  list-style: disc;
+  color: #29483e;
+  line-height: 1.65;
+}
+.sobrenos .projetos-em-andamento li + li { margin-top: 8px; }
 .sobrenos .bloco-img { min-width: 0; width: 100%; }
 .sobrenos .bloco-img img { display: block; width: 100%; height: auto; border-radius: 6px; object-fit: contain; }
 .sobrenos .pagina-introducao { margin: 0 0 24px; color: #f1f6f4; font-size: 17px; line-height: 1.65; }
@@ -194,6 +202,7 @@ main {
   padding: 6px 14px;
   border-radius: 20px;
   font-size: 0.85rem;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }

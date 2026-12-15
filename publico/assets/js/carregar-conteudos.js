@@ -1,5 +1,6 @@
 import { supabase } from "./supabase-client.js";
 import { obterUrlImagem } from "./noticia-blocos.js";
+import { reunirArtigos } from "./artigos.js";
 
 const normalizeArray = (value) => {
   if (Array.isArray(value)) return value;
@@ -51,7 +52,7 @@ const buscarFallback = async (fallbackUrl) => {
   }
 };
 
-export async function buscarConteudos(tipo) {
+export async function buscarConteudos(tipo, { propagarErro = false } = {}) {
   const { data, error } = await supabase
     .from("conteudos")
     .select("*")
@@ -60,6 +61,7 @@ export async function buscarConteudos(tipo) {
     .order("created_at", { ascending: false });
 
   if (error) {
+    if (propagarErro) throw error;
     console.error("Erro ao buscar conteudos no Supabase:", error);
     return [];
   }
@@ -67,8 +69,13 @@ export async function buscarConteudos(tipo) {
   return Array.isArray(data) ? data.map(normalizarConteudo) : [];
 }
 
-export async function buscarConteudosComFallback(tipo, fallbackUrl) {
-  const supabaseData = await buscarConteudos(tipo);
+export async function buscarConteudosComFallback(tipo, fallbackUrl, options) {
+  if (tipo === "artigo") {
+    const [registros, locais] = await Promise.all([buscarConteudos(tipo, options), buscarFallback(fallbackUrl)]);
+    return reunirArtigos(registros, locais.filter((item) => !item.tipo || item.tipo === tipo));
+  }
+
+  const supabaseData = await buscarConteudos(tipo, options);
   if (supabaseData.length) return supabaseData;
 
   const fallbackData = await buscarFallback(fallbackUrl);
