@@ -14,7 +14,7 @@ test("páginas públicas têm metadados únicos e sitemap respeita noindex", asy
   for (const arquivo of arquivos) {
     const html = await ler(arquivo);
     const restrita = /pages\/(admin(?:-.*)?|login)\.html$/.test(arquivo);
-    const vazia = /pages\/(marketing|editais|producoes-cientificas|cursos-e-protocolos)\.html$/.test(arquivo);
+    const vazia = /pages\/(marketing|editais|produtos-tecnicos|anais-de-congresso)\.html$/.test(arquivo);
     const robots = html.match(/<meta name="robots" content="([^"]+)"/)?.[1];
     assert.ok(robots, arquivo);
     if (restrita || vazia) {

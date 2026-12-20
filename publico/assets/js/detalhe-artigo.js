@@ -26,11 +26,15 @@ const carregarDetalheArtigo = async () => {
   document.getElementById("artigo-referencia").textContent = [artigo.periodico, artigo.ano, artigo.doi].filter(Boolean).join(" · ");
   const paginaOficial = obterLinkOficial(artigo);
   const pdf = obterUrlDocumento(artigo.pdf);
-  const link = document.getElementById("artigo-publicacao");
-  if (paginaOficial || pdf) {
-    link.href = paginaOficial || pdf;
-    link.textContent = paginaOficial ? "Acessar publicação" : "Abrir PDF";
-    link.parentElement.hidden = false;
+  if (pdf) {
+    const linkPdf = document.getElementById("artigo-pdf");
+    linkPdf.href = pdf;
+    linkPdf.parentElement.hidden = false;
+  }
+  if (paginaOficial) {
+    const publicacao = document.getElementById("artigo-publicacao");
+    publicacao.href = paginaOficial;
+    publicacao.parentElement.hidden = false;
   }
 
   const relatedEl = document.getElementById("related");
