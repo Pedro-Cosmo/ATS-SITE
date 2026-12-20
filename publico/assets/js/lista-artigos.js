@@ -81,7 +81,8 @@ const carregarArtigos = async () => {
         const h2 = clone.querySelector("h2");
         const p = clone.querySelector(".descricao");
         const linkPdf = clone.querySelector(".btn-pdf");
-        const btnDetalhe = clone.querySelector(".btn-detalhe");
+        const visualizarPdf = clone.querySelector("[data-visualizar-pdf]");
+        const publicacao = clone.querySelector("[data-publicacao]");
         const autorEl = clone.querySelector(".autor");
         const tagsEl = clone.querySelector(".tags");
         const pdfUrl = obterUrlDocumento(artigo.pdf);
@@ -103,10 +104,14 @@ const carregarArtigos = async () => {
           }
         }
 
-        if (linkPdf) {
-          if (pdfUrl) linkPdf.href = pdfUrl;
-          else clone.querySelector(".artigo-lateral")?.remove();
+        if (pdfUrl) {
+          linkPdf.href = pdfUrl;
           linkPdf.setAttribute("aria-label", `Baixar PDF de ${artigo.titulo}`);
+          visualizarPdf.href = pdfUrl;
+          visualizarPdf.setAttribute("aria-label", `Visualizar PDF de ${artigo.titulo}`);
+          visualizarPdf.hidden = false;
+        } else {
+          clone.querySelector(".artigo-lateral")?.remove();
         }
 
         if (autorEl) {
@@ -119,15 +124,10 @@ const carregarArtigos = async () => {
           tagsEl.textContent = [artigo.periodico, artigo.ano].filter(Boolean).join(" · ");
         }
 
-        if (btnDetalhe) {
-          const url = linkOficial || pdfUrl;
-          if (url) {
-            const label = linkOficial ? "Acessar publicação" : "Abrir PDF";
-            btnDetalhe.href = url;
-            btnDetalhe.textContent = label;
-            btnDetalhe.setAttribute("aria-label", `${label} de ${artigo.titulo}`);
-            btnDetalhe.hidden = false;
-          }
+        if (linkOficial) {
+          publicacao.href = linkOficial;
+          publicacao.setAttribute("aria-label", `Acessar publicação de ${artigo.titulo}`);
+          publicacao.hidden = false;
         }
 
         container.appendChild(clone);

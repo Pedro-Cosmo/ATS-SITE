@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/pages/producoes-cientificas.html", "destination": "/pages/produtos-tecnicos.html", "permanent": true },
+    { "source": "/pages/cursos-e-protocolos.html", "destination": "/pages/anais-de-congresso.html", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/", "destination": "/index.html" }
   ]
